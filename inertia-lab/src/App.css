@@ -1,0 +1,343 @@
+.inertia-lab {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  max-width: 1000px;
+  margin: auto;
+}
+
+header h1 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 2.5rem;
+}
+
+.subtitle {
+  color: #64748b;
+  font-style: italic;
+}
+
+.feedback-bar {
+  background: #f1f5f9;
+  padding: 1rem;
+  border-left: 5px solid #3b82f6;
+  border-radius: 4px;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.simulation-area {
+  height: 250px;
+  background: linear-gradient(to bottom, #1e293b 0%, #334155 80%, #1e293b 80%, #0f172a 100%);
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  border: 4px solid #475569;
+}
+
+/* Warehouse grid/panels */
+.simulation-area::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 20%;
+    background-image: 
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 100px 100px;
+}
+
+.track {
+  position: absolute;
+  bottom: 20%;
+  width: 100%;
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    #facc15,
+    #facc15 20px,
+    #1e293b 20px,
+    #1e293b 40px
+  );
+  box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}
+
+.cart {
+  position: absolute;
+  bottom: 20%;
+  width: 120px;
+  height: 60px;
+  transition: transform 0.01s linear;
+}
+
+.cart-body {
+  width: 100%;
+  height: 100%;
+  background: #f59e0b;
+  border: 3px solid #b45309;
+  border-radius: 8px 8px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.8rem;
+  color: #451a03;
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);
+}
+
+.wheel {
+  width: 24px;
+  height: 24px;
+  background: #1e293b;
+  border-radius: 50%;
+  position: absolute;
+  bottom: -12px;
+  border: 2px solid #64748b;
+}
+
+.wheel-left { left: 15px; }
+.wheel-right { right: 15px; }
+
+.velocity-arrow {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  height: 6px;
+  background: #10b981;
+  display: flex;
+  align-items: center;
+  transform-origin: left;
+}
+
+.velocity-arrow::after {
+  content: '';
+  position: absolute;
+  right: -8px;
+  border-left: 10px solid #10b981;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+}
+
+.friction-arrow {
+  position: absolute;
+  top: 70%;
+  right: 100%;
+  height: 6px;
+  background: #ef4444;
+  display: flex;
+  align-items: center;
+  transform-origin: right;
+}
+
+.friction-arrow::after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  border-right: 10px solid #ef4444;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+}
+
+.force-arrow span, .velocity-arrow span {
+    position: absolute;
+    top: -20px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    color: #1e293b;
+    font-weight: bold;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 1.5rem;
+  background: #f8fafc;
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 150px;
+}
+
+.cargo {
+    position: absolute;
+    top: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 3rem;
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2));
+}
+
+.crate {
+    font-size: 3.5rem;
+    top: -55px;
+}
+
+.fridge {
+    font-size: 4rem;
+    top: -65px;
+}
+
+.slider-group {
+    flex: 1;
+    max-width: 300px;
+}
+
+.label-row {
+    display: flex;
+    justify-content: space-between;
+}
+
+.slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: #94a3b8;
+}
+
+/* Custom Slider styling */
+input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    background: transparent;
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 4px;
+}
+
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background: #3b82f6;
+    cursor: pointer;
+    margin-top: -6px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* Toggle Switch */
+.toggle-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  font-weight: 500;
+  color: #475569;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: relative;
+  width: 40px;
+  height: 20px;
+  background-color: #ccc;
+  transition: .4s;
+  border-radius: 20px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 2px;
+  bottom: 2px;
+  background-color: white;
+  transition: .4s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #3b82f6;
+}
+
+input:checked + .slider:before {
+  transform: translateX(20px);
+}
+
+.graph-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.graph-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: #1e293b;
+}
+
+.unit-label {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.graph-canvas {
+    background: white;
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+}
+
+.challenges {
+    background: #fff7ed;
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 2px dashed #f97316;
+}
+
+.challenge-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+.challenge-buttons button {
+    padding: 0.5rem 1rem;
+    border: 1px solid #f97316;
+    background: white;
+    color: #c2410c;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.challenge-buttons button:hover {
+    background: #f97316;
+    color: white;
+}
+
+.challenge-desc {
+    margin-top: 1rem;
+    font-weight: bold;
+    color: #9a3412;
+}

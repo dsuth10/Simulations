@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inertia Lab - Newton's First Law</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --bg: #f0f4f8;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --track-dark: #1e293b;
+            --accent-blue: #38bdf8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-orange: #f97316;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .inertia-lab {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        header { text-align: center; }
+        header h1 { margin: 0; font-size: 2.5rem; }
+        .subtitle { color: var(--text-light); font-style: italic; margin-top: 0.5rem; }
+
+        .feedback-bar {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-left: 5px solid var(--primary);
+            border-radius: 4px;
+            font-weight: 500;
+            min-height: 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .simulation-area {
+            height: 250px;
+            background: linear-gradient(to bottom, #1e293b 0%, #334155 80%, #1e293b 80%, #0f172a 100%);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #475569;
+        }
+
+        .simulation-area::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 20%;
+            background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 100px 100px;
+        }
+
+        .track {
+            position: absolute;
+            bottom: 20%;
+            width: 100%;
+            height: 8px;
+            background: repeating-linear-gradient(90deg, #facc15, #facc15 20px, #1e293b 20px, #1e293b 40px);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .cart {
+            position: absolute;
+            bottom: 20%;
+            width: 120px;
+            height: 60px;
+            left: 0;
+            will-change: transform;
+        }
+
+        .cargo {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3rem;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2));
+            user-select: none;
+        }
+
+        .cart-body {
+            width: 100%;
+            height: 100%;
+            background: #f59e0b;
+            border: 3px solid #b45309;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: #451a03;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);
+        }
+
+        .wheel {
+            width: 24px;
+            height: 24px;
+            background: #1e293b;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -12px;
+            border: 2px solid #64748b;
+        }
+        .wheel-left { left: 15px; }
+        .wheel-right { right: 15px; }
+
+        .force-arrow, .velocity-arrow {
+            position: absolute;
+            height: 6px;
+            display: none;
+            align-items: center;
+        }
+
+        .velocity-arrow {
+            top: 50%; left: 100%;
+            background: var(--accent-green);
+            transform-origin: left;
+        }
+        .velocity-arrow::after {
+            content: ''; position: absolute; right: -8px;
+            border-left: 10px solid var(--accent-green);
+            border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+        }
+
+        .friction-arrow {
+            top: 70%; right: 100%;
+            background: var(--accent-red);
+            transform-origin: right;
+        }
+        .friction-arrow::after {
+            content: ''; position: absolute; left: -8px;
+            border-right: 10px solid var(--accent-red);
+            border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+        }
+
+        .arrow-label {
+            position: absolute; top: -20px; font-size: 0.7rem;
+            white-space: nowrap; font-weight: bold; color: white;
+        }
+
+        .controls {
+            display: flex; flex-wrap: wrap; justify-content: space-around;
+            gap: 1.5rem; background: #f8fafc; padding: 1.5rem;
+            border-radius: 12px; border: 1px solid #e2e8f0;
+        }
+
+        .control-group { display: flex; flex-direction: column; gap: 0.5rem; min-width: 150px; }
+        .control-group label { font-weight: bold; font-size: 0.9rem; color: #475569; }
+
+        select, input[type=range] { width: 100%; }
+
+        .button-group { display: flex; gap: 1rem; align-items: center; }
+        .push-btn {
+            padding: 1rem 2rem; background: var(--primary); color: white;
+            border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 4px 0 var(--primary-dark);
+        }
+        .push-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--primary-dark); }
+        .reset-btn { padding: 1rem; background: #64748b; color: white; border: none; border-radius: 8px; cursor: pointer; }
+
+        /* Custom Toggle */
+        .toggle-switch { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9rem; font-weight: 500; }
+        .switch { position: relative; display: inline-block; width: 40px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-round {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 20px;
+        }
+        .slider-round:before {
+            position: absolute; content: ""; height: 16px; width: 16px;
+            left: 2px; bottom: 2px; background-color: white; transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider-round { background-color: var(--primary); }
+        input:checked + .slider-round:before { transform: translateX(20px); }
+
+        .data-panel { display: grid; grid-template-columns: 280px 1fr; gap: 2rem; }
+        .stats-container { display: flex; flex-direction: column; gap: 0.75rem; }
+        .stat-card {
+            background: #1e293b; color: white; padding: 0.75rem 1rem;
+            border-radius: 8px; display: flex; flex-direction: column;
+        }
+        .stat-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-value { font-size: 1.25rem; font-weight: bold; color: var(--accent-blue); }
+
+        .graph-container {
+            background: #f1f5f9; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0;
+        }
+        .graph-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .graph-canvas { background: white; padding: 10px; border-radius: 4px; border: 1px solid #e2e8f0; height: 150px; }
+
+        .challenges { background: #fff7ed; padding: 1.5rem; border-radius: 12px; border: 2px dashed var(--accent-orange); text-align: center; }
+        .challenge-buttons { display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap; }
+        .challenge-buttons button {
+            padding: 0.5rem 1rem; border: 1px solid var(--accent-orange); background: white;
+            color: #c2410c; border-radius: 6px; cursor: pointer; font-weight: bold;
+        }
+        .challenge-buttons button:hover { background: var(--accent-orange); color: white; }
+        .challenge-desc { margin-top: 1rem; font-weight: bold; color: #9a3412; }
+    </style>
+</head>
+<body>
+
+    <div class="inertia-lab">
+        <header>
+            <h1>Inertia Lab</h1>
+            <p class="subtitle">Newton's First Law: The Law of Inertia</p>
+        </header>
+
+        <div id="feedback" class="feedback-bar">Apply a push to see inertia in action!</div>
+
+        <section class="simulation-area" id="sim-viewport">
+            <div class="track"></div>
+            <div id="cart" class="cart">
+                <div id="cargo-display" class="cargo"></div>
+                <div class="cart-body">
+                    <span id="cart-label">CART</span>
+                </div>
+                <div class="wheel wheel-left"></div>
+                <div class="wheel wheel-right"></div>
+                
+                <div id="v-arrow" class="velocity-arrow">
+                    <span class="arrow-label">Velocity</span>
+                </div>
+                <div id="f-arrow" class="friction-arrow">
+                    <span class="arrow-label">Friction Force</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="controls">
+            <div class="control-group">
+                <label>Cargo Type</label>
+                <select id="mass-select">
+                    <option value="10">Empty Cart (10kg)</option>
+                    <option value="50">Wooden Crate (50kg)</option>
+                    <option value="100">Refrigerator (100kg)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label id="friction-label">Friction: 0.10</label>
+                <input type="range" id="friction-slider" min="0" max="0.5" step="0.01" value="0.1">
+            </div>
+
+            <div class="button-group">
+                <button class="push-btn" id="push-btn">APPLY PUSH</button>
+                <button class="reset-btn" id="reset-btn">RESET</button>
+            </div>
+
+            <div class="toggle-group">
+                <label class="toggle-switch">
+                    <div class="switch">
+                        <input type="checkbox" id="vector-toggle" checked>
+                        <span class="slider-round"></span>
+                    </div>
+                    Show Force Vectors
+                </label>
+            </div>
+        </section>
+
+        <section class="data-panel">
+            <div class="stats-container">
+                <div class="stat-card">
+                    <span class="stat-label">Velocity (v)</span>
+                    <span class="stat-value" id="stat-v">0.0 m/s</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Acceleration (a)</span>
+                    <span class="stat-value" id="stat-a">0.00 m/s²</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Net Force (ΣF)</span>
+                    <span class="stat-value" id="stat-f">0.0 N</span>
+                </div>
+            </div>
+
+            <div class="graph-container">
+                <div class="graph-header">
+                    <h3>Velocity vs Time</h3>
+                    <span style="font-size: 0.8rem; color: #64748b;">(m/s over time)</span>
+                </div>
+                <div class="graph-canvas">
+                    <svg id="graph-svg" width="100%" height="100%" viewBox="0 0 600 150" preserveAspectRatio="none">
+                        <line x1="0" y1="150" x2="600" y2="150" stroke="#cbd5e1" stroke-width="2" />
+                        <line x1="0" y1="0" x2="0" y2="150" stroke="#cbd5e1" stroke-width="2" />
+                        <polyline id="graph-line" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linejoin="round" points="" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <section class="challenges">
+            <h3>Challenges</h3>
+            <div class="challenge-buttons">
+                <button onclick="setChallenge('forever')">Move Forever</button>
+                <button onclick="setChallenge('fast')">Stop Fastest</button>
+                <button onclick="setChallenge('mass')">Compare Masses</button>
+            </div>
+            <div id="challenge-desc" class="challenge-desc">Goal: Push the cart and observe!</div>
+        </section>
+    </div>
+
+    <script>
+        // State
+        const state = {
+            x: 100,
+            v: 0,
+            a: 0,
+            mass: 10,
+            friction: 0.1,
+            netForce: 0,
+            isSimulating: false,
+            history: [],
+            showVectors: true,
+            challenge: null
+        };
+
+        // DOM Elements
+        const cartEl = document.getElementById('cart');
+        const cargoEl = document.getElementById('cargo-display');
+        const cartLabelEl = document.getElementById('cart-label');
+        const feedbackEl = document.getElementById('feedback');
+        const statV = document.getElementById('stat-v');
+        const statA = document.getElementById('stat-a');
+        const statF = document.getElementById('stat-f');
+        const vArrow = document.getElementById('v-arrow');
+        const fArrow = document.getElementById('f-arrow');
+        const frictionLabel = document.getElementById('friction-label');
+        const graphLine = document.getElementById('graph-line');
+        const challengeDesc = document.getElementById('challenge-desc');
+
+        // Config
+        const MAX_POINTS = 100;
+        const PUSH_FORCE = 500;
+        const G = 9.8;
+
+        // Initialize
+        function init() {
+            document.getElementById('push-btn').onclick = applyPush;
+            document.getElementById('reset-btn').onclick = resetSim;
+            document.getElementById('mass-select').onchange = (e) => {
+                state.mass = parseFloat(e.target.value);
+                updateVisuals();
+            };
+            document.getElementById('friction-slider').oninput = (e) => {
+                state.friction = parseFloat(e.target.value);
+                frictionLabel.innerText = `Friction: ${state.friction.toFixed(2)}`;
+            };
+            document.getElementById('vector-toggle').onchange = (e) => {
+                state.showVectors = e.target.checked;
+            };
+
+            requestAnimationFrame(animate);
+        }
+
+        function applyPush() {
+            state.v += PUSH_FORCE / state.mass;
+            state.isSimulating = true;
+            updateFeedback("Impulse applied! Velocity changed.");
+        }
+
+        function resetSim() {
+            state.x = 100;
+            state.v = 0;
+            state.a = 0;
+            state.netForce = 0;
+            state.history = [];
+            state.isSimulating = false;
+            updateFeedback("Simulation reset.");
+            updateStats();
+        }
+
+        function setChallenge(type) {
+            state.challenge = type;
+            const descs = {
+                'forever': "Goal: Make the cart move forever. (Hint: Look at friction!)",
+                'fast': "Goal: Make the cart stop as quickly as possible.",
+                'mass': "Goal: Compare how much velocity a 10kg cart vs a 100kg refrigerator gets from one push."
+            };
+            challengeDesc.innerText = descs[type];
+            resetSim();
+        }
+
+        let lastTime = 0;
+        let historyTimer = 0;
+
+        function animate(time) {
+            if (!lastTime) lastTime = time;
+            const dt = (time - lastTime) / 1000;
+            lastTime = time;
+
+            if (state.isSimulating) {
+                // Physics
+                const normalForce = state.mass * G;
+                const frictionMag = state.friction * normalForce;
+                
+                if (Math.abs(state.v) > 0.05) {
+                    const direction = state.v > 0 ? -1 : 1;
+                    state.netForce = direction * frictionMag;
+                    state.a = state.netForce / state.mass;
+                } else {
+                    state.netForce = 0;
+                    state.a = 0;
+                    if (Math.abs(state.v) > 0) state.v = 0;
+                }
+
+                state.v += state.a * dt;
+                state.x += state.v * dt * 150; // pixels per m/s
+
+                // Wrap around
+                const viewportWidth = document.getElementById('sim-viewport').clientWidth;
+                if (state.x > viewportWidth) state.x = -120;
+                if (state.x < -120) state.x = viewportWidth;
+
+                // History
+                historyTimer += dt;
+                if (historyTimer > 0.05) {
+                    state.history.push({ v: state.v });
+                    if (state.history.length > MAX_POINTS) state.history.shift();
+                    historyTimer = 0;
+                }
+
+                updateFeedbackLogic();
+            }
+
+            updateVisuals();
+            updateStats();
+            updateGraph();
+
+            requestAnimationFrame(animate);
+        }
+
+        function updateVisuals() {
+            cartEl.style.transform = `translateX(${state.x}px)`;
+            
+            // Cargo
+            const massMap = { 10: '', 50: '📦', 100: '🧊' };
+            cargoEl.innerText = massMap[state.mass];
+            cartLabelEl.innerText = state.mass === 10 ? 'CART' : '';
+
+            // Vectors
+            if (state.showVectors && Math.abs(state.v) > 0.1) {
+                vArrow.style.display = 'flex';
+                vArrow.style.width = `${Math.min(Math.abs(state.v) * 2.5, 120)}px`;
+                
+                if (state.friction > 0) {
+                    fArrow.style.display = 'flex';
+                    fArrow.style.width = `${Math.min(state.friction * state.mass * 0.5, 120)}px`;
+                } else {
+                    fArrow.style.display = 'none';
+                }
+            } else {
+                vArrow.style.display = 'none';
+                fArrow.style.display = 'none';
+            }
+        }
+
+        function updateStats() {
+            statV.innerText = `${state.v.toFixed(1)} m/s`;
+            statA.innerText = `${state.a.toFixed(2)} m/s²`;
+            statF.innerText = `${state.netForce.toFixed(1)} N`;
+        }
+
+        function updateGraph() {
+            if (state.history.length < 2) {
+                graphLine.setAttribute('points', '');
+                return;
+            }
+            const points = state.history.map((d, i) => {
+                const x = (i / MAX_POINTS) * 600;
+                const y = 150 - (d.v / 60) * 150;
+                return `${x},${y}`;
+            }).join(' ');
+            graphLine.setAttribute('points', points);
+        }
+
+        function updateFeedback(msg) {
+            feedbackEl.innerText = msg;
+        }
+
+        function updateFeedbackLogic() {
+            if (state.v > 0.1) {
+                if (state.friction === 0) {
+                    updateFeedback("Zero net force! The object maintains constant velocity forever (Newton's 1st Law).");
+                    if (state.challenge === 'forever') updateFeedback("🚀 Challenge Complete! Without friction, objects never stop.");
+                } else {
+                    updateFeedback("Friction creates a net force that opposes motion, causing the object to slow down.");
+                    if (state.challenge === 'fast' && state.friction >= 0.4) updateFeedback("🛑 Challenge Complete! High friction = high deceleration.");
+                }
+                
+                if (state.challenge === 'mass') {
+                    updateFeedback(`Mass: ${state.mass}kg. Note how more mass resists change in motion (Inertia)!`);
+                }
+            } else if (state.v === 0 && state.isSimulating) {
+                updateFeedback("The object has stopped. Without a net force, it stays at rest.");
+            }
+        }
+
+        // Run
+        init();
+    </script>
+</body>
+</html>
